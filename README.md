@@ -2,6 +2,8 @@
 
 Conversational analytics for your database.
 
+**Live app:** https://sqlfusion-ai.streamlit.app
+
 Upload a SQLite file and ask a question in plain English. The app writes the SQL, checks it, runs it, and shows the result with a short explanation.
 
 ## Features
