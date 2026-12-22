@@ -1,0 +1,29 @@
+[server]
+# Streamlit's own upload limit, in MB. Keep it the same as MAX_FILE_MB in config.py.
+maxUploadSize = 50
+
+[client]
+toolbarMode = "minimal"
+
+# The palette: dusty rose, peach and deep plum.
+[theme]
+base = "light"
+primaryColor = "#6D2742"
+backgroundColor = "#F7E3DC"
+secondaryBackgroundColor = "#F0D3CB"
+textColor = "#2F0F1B"
+linkColor = "#6D2742"
+borderColor = "#CFA29F"
+showWidgetBorder = true
+baseRadius = "14px"
+buttonRadius = "full"
+codeTextColor = "#2F0F1B"
+codeBackgroundColor = "#F7E3DC"
+font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap"
+codeFont = "'Geist Mono':https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#E8C1B9"
+secondaryBackgroundColor = "#F0D3CB"
+textColor = "#2F0F1B"
+borderColor = "#CFA29F"

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+
+# Private keys. These must never reach GitHub.
+.streamlit/secrets.toml
+*service-account*.json
+client_secret*.json
+
+# AI model files are too large for GitHub.
+*.gguf
+models/
