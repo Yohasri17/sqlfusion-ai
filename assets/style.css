@@ -124,7 +124,7 @@
 .st-key-samples button { padding: 0.4rem 1rem; }
 .st-key-question [data-testid="stForm"] { padding: 1.5rem; }
 .st-key-question input { font-size: 1.1rem; }
-.st-key-question input::placeholder { color: var(--quiet); opacity: 1; }
+.st-key-question input::placeholder, .st-key-editor textarea::placeholder { color: #7d5262; opacity: 1; font-weight: 300; }{ color: var(--quiet); opacity: 1; }
 .st-key-answer { padding: 1.8rem 2rem; animation: rise 0.7s both; }
 .answer-question { display: flex; align-items: center; gap: 0.7rem; margin: 0; font-size: 1.9rem; font-weight: 300; line-height: 1.2; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .label { display: flex; align-items: center; gap: 0.45rem; margin: 0.6rem 0 0; font-weight: 500; color: var(--accent); }
@@ -216,7 +216,6 @@ dl.details { margin: 0; padding: 0; display: grid; grid-template-columns: minmax
   .stApp:has(.empty):not(:has(.answer-question)) .stMainBlockContainer { position: relative; padding-block: 3.5rem 11.5rem; }
   .stApp:has(.empty):not(:has(.answer-question)) [data-testid="stElementContainer"]:has(.page-title) { position: absolute; top: 3.5rem; }
 }
-
 /* ---------- Phones: a solid top bar, so scrolled text does not show behind the logo ---------- */
 @media (max-width: 640px) {
   .stApp:not(:has(.window)) [data-testid="stHeader"] { background: #ecc0ae; border-bottom: 1px solid var(--line); }

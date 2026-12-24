@@ -55,9 +55,9 @@ def ask(database):
 def wait_for_answer(job):
     """Show the loading sign until the answer is ready. The work itself runs in the background."""
     ui.show_question(job["question"])
-    with st.spinner("Finding the answer. You can open other pages, and it will keep working."):
+    with st.spinner("Finding the answer. The first one can take a few minutes. You can open other pages meanwhile."):
         pulse = st.empty()
-        while not job["future"].done():
+        while not background.is_finished(job):
             time.sleep(0.3)
             pulse.empty()  # lets Streamlit leave this loop when the user opens another page
     st.rerun()  # app.py collects the answer, and this page then shows it

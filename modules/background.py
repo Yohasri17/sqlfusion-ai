@@ -1,6 +1,7 @@
 """Finds answers in the background, so they continue while the user opens other pages."""
 
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 
@@ -28,6 +29,7 @@ def start_question(question, database):
     st.session_state.job = {
         "question": question,
         "database": database["name"],
+        "started_at": time.monotonic(),
         "future": workers.submit(find_answer, question, database["schema"], database["path"]),
     }
 
@@ -37,12 +39,21 @@ def get_job():
     return st.session_state.get("job")
 
 
+def is_finished(job):
+    return job["future"].done() or time.monotonic() - job["started_at"] > config.ANSWER_TIMEOUT_SECONDS
+
+
 def collect_answer():
     """If the work is finished, move the answer to the history. app.py calls this on every page."""
     job = get_job()
-    if job and job["future"].done():
+    if job and is_finished(job):
         st.session_state.job = None
-        session.add_answer(job["future"].result(), job["database"])
+        if job["future"].done():
+            answer = job["future"].result()
+        else:
+            job["future"].cancel()  # works only if it has not started yet
+            answer = Answer(job["question"], error="The AI model is taking too long. Please try again in a few minutes.")
+        session.add_answer(answer, job["database"])
 
 
 def find_answer(question, tables, db_path):

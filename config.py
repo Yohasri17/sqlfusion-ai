@@ -19,6 +19,8 @@ MODEL_REPO = "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF"
 MODEL_FILE = "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"
 MODEL_CONTEXT = 4096  # how many tokens (word pieces) the model can handle at once
 MAX_ANSWER_TOKENS = 400
+MODEL_THREADS = 2  # the free host gives at most 2 processor cores
+ANSWER_TIMEOUT_SECONDS = 300  # after this, the page stops waiting and shows a message
 
 MAX_QUESTION_LENGTH = 500
 MAX_SQL_LENGTH = 5000  # for SQL typed in the editor
