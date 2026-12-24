@@ -41,7 +41,7 @@ def answer_question(question, tables, db_path):
         logger.warning("The corrected SQL failed too: %s", error)
         return Answer(question, error="I could not write a working query for that. Please rephrase your question.")
 
-    explanation = get_explanation(question, sql)
+    explanation = get_explanation(question, sql, tables)
     if has_more:
         explanation += f"\n\nOnly the first {config.MAX_RESULT_ROWS:,} rows are shown."
     return Answer(question, sql, result, explanation)
@@ -89,10 +89,10 @@ def check_and_run(sql, tables, db_path):
     return sql, result, has_more
 
 
-def get_explanation(question, sql):
+def get_explanation(question, sql, tables):
     """If this fails, the user still gets the result."""
     try:
-        return explain_sql(question, sql)
+        return explain_sql(question, sql, tables)
     except Exception:
         logger.exception("Could not explain the SQL")
         return ""

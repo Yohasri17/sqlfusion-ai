@@ -63,8 +63,8 @@ def get_history():
     return st.session_state.get("history", [])
 
 
-def add_answer(answer):
-    answer.database = get_database()["name"]
+def add_answer(answer, database_name):
+    answer.database = database_name
     answer.asked_at = time.time()
     st.session_state.history = [answer, *get_history()][: config.HISTORY_LIMIT]
     st.session_state.open_answer = answer

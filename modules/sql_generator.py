@@ -9,14 +9,16 @@ import config
 from modules.ai_model import ask_model
 from modules.errors import CannotAnswerError
 
-RULES = """You write SQLite queries.
+# The schema comes first in every prompt, here and in explainer.py. The model remembers the
+# start of its last prompt, so it does not have to read the same schema again each time.
+RULES = """Schema:
+{schema}
+
+You write SQLite queries for this database.
 Rules:
 - Reply with one SELECT query and nothing else.
 - Use only the tables and columns in the schema.
-- If the schema cannot answer the question, reply only with: CANNOT_ANSWER
-
-Schema:
-{schema}"""
+- If the schema cannot answer the question, reply only with: CANNOT_ANSWER"""
 
 # Commands that change data are found too, so that sql_validator.py can refuse them.
 SQL_START = r"\b(SELECT|WITH|INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|PRAGMA|ATTACH)\b.*"
@@ -39,12 +41,16 @@ def correct_sql(question, tables, failed_sql, problem):
 
 
 def ask_for_sql(messages, question, tables, **details):
-    schema = schema_to_text(choose_tables(question, tables))
+    schema = get_schema_text(question, tables)
     if len(schema) > config.MAX_SCHEMA_LENGTH:
         raise CannotAnswerError("This database has too many tables. Please mention table names in your question.")
     # A LangChain pipeline: the output of each step goes into the next step.
     chain = ChatPromptTemplate.from_messages(messages) | RunnableLambda(ask_model) | clean_sql
     return chain.invoke({"schema": schema, "question": question, **details})
+
+
+def get_schema_text(question, tables):
+    return schema_to_text(choose_tables(question, tables))
 
 
 def schema_to_text(tables):

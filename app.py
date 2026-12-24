@@ -10,7 +10,7 @@ import logging
 import streamlit as st
 
 import config
-from modules import auth, saved_history, session, ui
+from modules import auth, background, saved_history, session, ui
 from modules.user_log import save_sign_in_in_background
 
 logger = logging.getLogger(__name__)
@@ -28,6 +28,7 @@ ACCOUNT = st.Page("views/account.py", title="Account", visibility="hidden")
 def main():
     st.set_page_config(page_title=config.APP_TITLE, page_icon=str(ui.LOGO_PATH), layout="wide")
     ui.load_style()
+    background.prepare_model()  # starts now, so the model is ready sooner
 
     if not auth.is_signed_in():
         st.navigation([*PAGES, ACCOUNT], position="hidden")  # no menu, and no page is run
@@ -35,6 +36,7 @@ def main():
         return
 
     record_sign_in()
+    background.collect_answer()
     page = st.navigation([*PAGES, ACCOUNT])
     show_sidebar()
     page.run()
@@ -83,4 +85,4 @@ def record_sign_in():
         logger.warning("The Google Sheet is not set up, so this sign-in was not saved")
 
 
-main()  
+main()

@@ -1,12 +1,13 @@
 """Ask page: a question in English or your own SQL, then the answer."""
 
 import logging
+import time
 
 import streamlit as st
 
 import config
-from modules import demo, session, ui
-from modules.assistant import Answer, answer_question, run_sql
+from modules import background, demo, session, ui
+from modules.assistant import Answer, run_sql
 
 logger = logging.getLogger(__name__)
 
@@ -17,17 +18,22 @@ def show_question_box(database):
         for question in get_suggestions(database):
             st.button(question, on_click=put_in_question_box, args=(question,))
 
+    busy = background.get_job() is not None  # one question at a time
     with st.container(key="question"), st.form("ask"):
-        question = st.text_input(
+        st.text_input(
             f"Ask about {database['name']}",
             key="question_text",
             max_chars=config.MAX_QUESTION_LENGTH,
             placeholder=f"For example: How many {database['schema'][0].name} are there?",
         )
-        asked = st.form_submit_button("Get the answer", type="primary", icon=":material/arrow_forward:")
-
-    if asked and question.strip():
-        session.add_answer(get_answer(question.strip(), database))
+        st.form_submit_button(
+            "Get the answer",
+            type="secondary" if busy else "primary",
+            icon=":material/arrow_forward:",
+            on_click=ask,
+            args=(database,),
+            disabled=busy,
+        )
 
 
 def get_suggestions(database):
@@ -40,13 +46,21 @@ def put_in_question_box(question):
     st.session_state.question_text = question
 
 
-def get_answer(question, database):
-    try:
-        with st.spinner("Finding the answer. The first question takes longer, because the AI model has to load."):
-            return answer_question(question, database["schema"], database["path"])
-    except Exception:
-        logger.exception("Could not answer the question")
-        return Answer(question, error="Something went wrong. Please try again or rephrase your question.")
+def ask(database):
+    question = st.session_state.question_text.strip()
+    if question:
+        background.start_question(question, database)
+
+
+def wait_for_answer(job):
+    """Show the loading sign until the answer is ready. The work itself runs in the background."""
+    ui.show_question(job["question"])
+    with st.spinner("Finding the answer. You can open other pages, and it will keep working."):
+        pulse = st.empty()
+        while not job["future"].done():
+            time.sleep(0.3)
+            pulse.empty()  # lets Streamlit leave this loop when the user opens another page
+    st.rerun()  # app.py collects the answer, and this page then shows it
 
 
 def show_sql_editor(database):
@@ -67,7 +81,7 @@ def show_sql_editor(database):
         run = st.form_submit_button("Run the SQL", type="primary", icon=":material/play_arrow:")
 
     if run and sql.strip():
-        session.add_answer(get_sql_answer(sql.strip(), database))
+        session.add_answer(get_sql_answer(sql.strip(), database), database["name"])
 
 
 def put_in_editor(sql):
@@ -104,7 +118,7 @@ def show_result(result):
     if result.empty:
         st.info("The query worked but found no rows.")
     else:
-                # Numbers go on the right by default. Keep every value under its heading instead.
+        # Numbers go on the right by default. Keep every value under its heading instead.
         left = {name: st.column_config.Column(alignment="left") for name in result.columns}
         st.dataframe(result, hide_index=True, width="content", column_config=left)
 
@@ -128,3 +142,7 @@ else:
 if session.get_open_answer():
     with st.container(key="answer"):
         show_answer(session.get_open_answer())
+
+# This waits, so it must stay last.
+if background.get_job():
+    wait_for_answer(background.get_job())
