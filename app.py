@@ -63,7 +63,8 @@ def show_sidebar():
     st.logo(ui.LOGO_PATH, size="large")
     with st.sidebar:
         database = session.get_database()
-        ui.show_side_note("Open database", database["name"] if database else "None yet")
+        label = "Demo database" if database and database["is_demo"] else "Open database"
+        ui.show_side_note(label, database["name"] if database else "None yet")
         with st.container(key="account"):
             st.page_link(ACCOUNT)
 

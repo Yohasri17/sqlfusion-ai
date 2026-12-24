@@ -4,13 +4,15 @@ Conversational analytics for your database.
 
 **Live app:** https://sqlfusion-ai.streamlit.app
 
-Upload a SQLite file and ask a question in plain English. The app writes the SQL, checks it, runs it, and shows the result with a short explanation.
+Explore the demo database, or upload your own SQLite file, and ask a question in plain English. The app writes the SQL, checks it, runs it, and shows the result with a short explanation.
 
 ## Features
 
 - Turns English questions into SQL with an open-source AI model that runs locally
 - Checks every query before running it, and opens the database as read-only
 - Shows the tables and how they connect
+- A demo database is ready to use: a fictional Corporate AI Operations company with 14 tables
+- A SQL editor for writing your own SELECT queries, with sample queries to start from
 - Google sign-in
 - Keeps each user's question history in their own browser
 

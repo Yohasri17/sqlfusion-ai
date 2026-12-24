@@ -35,7 +35,7 @@
 .page-text { margin: 0.8rem 0; max-width: 40rem; font-size: 1.08rem; line-height: 1.55; color: var(--quiet); }
 
 /* Glass cards */
-.hero, .st-key-question [data-testid="stForm"], .st-key-answer {
+.hero, .st-key-question [data-testid="stForm"], .st-key-editor [data-testid="stForm"], .st-key-answer {
   background: var(--glass); border: 1px solid var(--edge); border-radius: 24px; box-shadow: var(--shadow);
 }
 
@@ -100,7 +100,28 @@
 [data-testid="stFileUploaderDropzone"]:hover { border-color: var(--ink); background: var(--glass-strong); }
 [data-testid="stFileUploaderDropzone"] span, [data-testid="stFileUploaderDropzone"] small { color: var(--quiet); }
 
+/* These use their own background and text colours, so they stay readable in any theme. */
+.database-label {
+  display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.4rem 1rem 0.4rem 0.8rem;
+  border-radius: 99px; font-weight: 500; background: var(--button); color: var(--button-ink);
+}
+.database-label .icon { font-size: 1.15rem; }
+.disclaimer {
+  display: flex; gap: 0.9rem; margin: 0.4rem 0; padding: 1.2rem 1.4rem; border-radius: 18px;
+  border: 1px solid var(--accent); border-left-width: 6px; background: #fff4ef; color: var(--ink); box-shadow: var(--shadow);
+}
+.disclaimer .icon { flex: none; font-size: 1.5rem; color: var(--accent); }
+.disclaimer p { margin: 0; line-height: 1.55; }
+
 /* ---------- Ask page ---------- */
+.workspace-note {
+  display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.65rem 1rem; border-radius: 14px;
+  border: 1px solid var(--line); background: #f9e6de; color: var(--quiet); font-size: 0.95rem; line-height: 1.45;
+}
+.workspace-note .icon { flex: none; font-size: 1.2rem; color: var(--accent); }
+.st-key-editor [data-testid="stForm"] { padding: 1.5rem; }
+.st-key-editor textarea { font-family: "Geist Mono", monospace; font-size: 0.95rem; }
+.st-key-samples button { padding: 0.4rem 1rem; }
 .st-key-question [data-testid="stForm"] { padding: 1.5rem; }
 .st-key-question input { font-size: 1.1rem; }
 .st-key-question input::placeholder { color: var(--quiet); opacity: 1; }

@@ -5,6 +5,7 @@ import time
 import streamlit as st
 
 import config
+from modules.demo import load_demo
 from modules.schema_reader import read_schema
 from modules.upload_handler import save_upload
 
@@ -30,7 +31,7 @@ def load_database(file_id, _uploaded_file):
     except Exception:
         folder.cleanup()
         raise
-    return {"name": _uploaded_file.name, "folder": folder, "path": db_path, "schema": schema}
+    return {"name": _uploaded_file.name, "folder": folder, "path": db_path, "schema": schema, "is_demo": False}
 
 
 def open_database(uploaded_file):
@@ -41,12 +42,15 @@ def open_database(uploaded_file):
 
 
 def get_database():
-    """Return the open database, or None."""
+    """Return the user's own database if one is open. Otherwise return the demo database."""
     uploaded_file = st.session_state.get("uploaded_file")
-    return load_database(uploaded_file.file_id, uploaded_file) if uploaded_file else None
+    if uploaded_file:
+        return load_database(uploaded_file.file_id, uploaded_file)
+    return load_demo() if config.DEMO_DB_PATH.exists() else None
 
 
 def close_database():
+    """Close the user's own database. The demo database then opens again."""
     load_database.clear()  # this also deletes the temporary file
     st.session_state.uploaded_file = None
     st.session_state.open_answer = None

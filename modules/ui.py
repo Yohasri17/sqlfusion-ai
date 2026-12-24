@@ -75,6 +75,20 @@ def show_hero(title, text, figures=None):
     )
 
 
+def show_database_label(text):
+    """A small label above the database, so the demo and the user's own file look different."""
+    st.html(f'<p class="database-label">{icon("database")}{escape(text)}</p>')
+
+
+def show_disclaimer(text):
+    """The highlighted box under the demo database."""
+    st.html(f'<div class="disclaimer">{icon("info")}<p>{escape(text)}</p></div>')
+
+
+def show_workspace_note(text):
+    st.html(f'<p class="workspace-note">{icon("info")}<span>{escape(text)}</span></p>')
+
+
 def show_side_note(label, value):
     st.html(f'<div class="side-note"><span>{escape(label)}</span><b>{escape(value)}</b></div>')
 

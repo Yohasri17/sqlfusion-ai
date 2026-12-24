@@ -4,6 +4,7 @@ import logging
 from dataclasses import dataclass
 
 import pandas as pd
+from sqlglot.errors import ParseError
 
 import config
 from modules.errors import CannotAnswerError, QueryFailedError
@@ -44,6 +45,32 @@ def answer_question(question, tables, db_path):
     if has_more:
         explanation += f"\n\nOnly the first {config.MAX_RESULT_ROWS:,} rows are shown."
     return Answer(question, sql, result, explanation)
+
+
+def run_sql(sql, tables, db_path, title=""):
+    """Check and run SQL that the user wrote. The AI model is not used."""
+    title = title or shorten(sql)
+    try:
+        sql, result, has_more = check_and_run(sql, tables, db_path)
+    except (CannotAnswerError, QueryFailedError) as error:
+        return Answer(title, sql=sql, error=describe_error(error))
+    note = f"Only the first {config.MAX_RESULT_ROWS:,} rows are shown." if has_more else ""
+    return Answer(title, sql, result, note)
+
+
+def describe_error(error):
+    """SQLGlot's own syntax messages are too technical for the page, so say only where the mistake is."""
+    cause = error.__cause__
+    if isinstance(cause, ParseError) and cause.errors:
+        mistake = cause.errors[0]
+        return f"There is a syntax mistake on line {mistake['line']}, near '{mistake['highlight']}'."
+    return str(error)
+
+
+def shorten(sql):
+    """One short line, used as the title in the history."""
+    line = " ".join(sql.split())
+    return line if len(line) <= 80 else line[:77] + "..."
 
 
 def get_result(question, tables, db_path):
