@@ -22,7 +22,14 @@ WORKSPACE_NOTE = (
     "Exploring SQLFusion? This demo includes a preloaded Corporate AI sample database. "
     "Run SQL queries to explore the data and test the application's capabilities."
 )
-
+# Shown on the Ask page. Each one needs only one table, which suits the small AI model.
+SAMPLE_QUESTIONS = [
+    "How many projects are there?",
+    "Which 5 projects have the highest budget?",
+    "What is the monthly cost per environment?",
+    "How many support tickets per priority?",
+    "What is the average salary per job title?",
+]
 # Button text -> the SQL it puts in the editor. Each one shows a different SQL skill.
 SAMPLE_QUERIES = {
     "Projects and their clients (JOIN)": """SELECT p.project_name, c.company_name, p.project_status, p.budget

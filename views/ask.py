@@ -12,9 +12,15 @@ logger = logging.getLogger(__name__)
 
 
 def show_question_box(database):
+    st.caption("Pick a suggested question to put it in the box, or type your own.")
+    with st.container(horizontal=True, key="suggestions"):
+        for question in get_suggestions(database):
+            st.button(question, on_click=put_in_question_box, args=(question,))
+
     with st.container(key="question"), st.form("ask"):
         question = st.text_input(
             f"Ask about {database['name']}",
+            key="question_text",
             max_chars=config.MAX_QUESTION_LENGTH,
             placeholder=f"For example: How many {database['schema'][0].name} are there?",
         )
@@ -22,6 +28,16 @@ def show_question_box(database):
 
     if asked and question.strip():
         session.add_answer(get_answer(question.strip(), database))
+
+
+def get_suggestions(database):
+    if database["is_demo"]:
+        return demo.SAMPLE_QUESTIONS
+    return [f"How many {table.name} are there?" for table in database["schema"][:4]]
+
+
+def put_in_question_box(question):
+    st.session_state.question_text = question
 
 
 def get_answer(question, database):
@@ -87,11 +103,8 @@ def show_answer(answer):
 def show_result(result):
     if result.empty:
         st.info("The query worked but found no rows.")
-    elif result.shape == (1, 1):  # one value, so show it large
-        value = result.iat[0, 0]
-        ui.show_big_value("No value" if value is None else str(value), str(result.columns[0]))
     else:
-        st.dataframe(result, hide_index=True)
+        st.dataframe(result, hide_index=True, width="content")
 
 
 ui.show_page_title("Ask", "Type a question in plain English and the app writes the SQL, checks it and runs it. Or write the SQL yourself.")
