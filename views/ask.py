@@ -104,7 +104,9 @@ def show_result(result):
     if result.empty:
         st.info("The query worked but found no rows.")
     else:
-        st.dataframe(result, hide_index=True, width="content")
+                # Numbers go on the right by default. Keep every value under its heading instead.
+        left = {name: st.column_config.Column(alignment="left") for name in result.columns}
+        st.dataframe(result, hide_index=True, width="content", column_config=left)
 
 
 ui.show_page_title("Ask", "Type a question in plain English and the app writes the SQL, checks it and runs it. Or write the SQL yourself.")
