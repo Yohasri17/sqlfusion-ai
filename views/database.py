@@ -1,4 +1,4 @@
-"""Database page: the database in use, the list of databases, and the upload box."""
+"""Database page: the database in use, the upload box, and the list of databases."""
 
 import logging
 
@@ -135,10 +135,11 @@ if database_in_use:
 else:
     show_welcome()
 
+if not uploaded:
+    show_upload()
+
 st.subheader("Databases")
 if built_in:
     show_built_in_row(built_in, in_use=database_in_use["is_demo"])
 if uploaded:
     show_uploaded_row(uploaded, in_use=not database_in_use["is_demo"])
-else:
-    show_upload()
