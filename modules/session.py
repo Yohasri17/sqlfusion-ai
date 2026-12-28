@@ -38,20 +38,38 @@ def open_database(uploaded_file):
     """Check the file, then remember it for every page. Raises UploadError if it is not valid."""
     load_database(uploaded_file.file_id, uploaded_file)
     st.session_state.uploaded_file = uploaded_file
+    st.session_state.use_demo = False
     st.session_state.open_answer = None
 
 
-def get_database():
-    """Return the user's own database if one is open. Otherwise return the demo database."""
+def get_uploaded_database():
+    """Return the user's own database, or None."""
     uploaded_file = st.session_state.get("uploaded_file")
-    if uploaded_file:
-        return load_database(uploaded_file.file_id, uploaded_file)
+    return load_database(uploaded_file.file_id, uploaded_file) if uploaded_file else None
+
+
+def get_demo_database():
+    """Return the built-in database, or None if its file is missing."""
     return load_demo() if config.DEMO_DB_PATH.exists() else None
 
 
-def close_database():
-    """Close the user's own database. The demo database then opens again."""
+def get_database():
+    """Return the database in use: the uploaded one, unless the user chose the built-in one."""
+    if st.session_state.get("use_demo"):
+        return get_demo_database()
+    return get_uploaded_database() or get_demo_database()
+
+
+def use_database(database):
+    """Choose which of the two databases the other pages work with."""
+    st.session_state.use_demo = database["is_demo"]
+    st.session_state.open_answer = None
+
+
+def delete_uploaded_database():
+    """Delete the app's copy of the uploaded file. The built-in database is then in use again."""
     load_database.clear()  # this also deletes the temporary file
+    st.session_state.use_demo = False
     st.session_state.uploaded_file = None
     st.session_state.open_answer = None
 

@@ -109,8 +109,10 @@ def show_big_value(value, name):
     st.html(f'<p class="big-value"><b>{escape(value)}</b><span>{escape(name)}</span></p>')
 
 
-def show_row(title, text):
-    st.html(f'<p class="row-title">{escape(title)}</p><p class="row-text">{escape(text)}</p>')
+def show_row(title, text, icon_name=""):
+    """One item in a list. With an icon, the title also uses the style of the other labels."""
+    start = f'<p class="label row-title">{icon(icon_name)}' if icon_name else '<p class="row-title">'
+    st.html(f'{start}{escape(title)}</p><p class="row-text">{escape(text)}</p>')
 
 
 def show_details(details):
