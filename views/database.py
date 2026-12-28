@@ -1,4 +1,4 @@
-"""Database page: the database in use, the upload box, and the list of databases."""
+"""Database page: the upload box, the database in use, and the list of databases."""
 
 import logging
 
@@ -100,8 +100,9 @@ def show_use_button(database, in_use):
 # ---------- Upload ----------
 
 def show_upload():
+    st.subheader("Upload your db file here")
     uploaded_file = st.file_uploader(
-        "Upload your own SQLite file",
+        "SQLite file (.db, .sqlite or .sqlite3)",
         type=config.ALLOWED_EXTENSIONS,
         help=f"From 1 KB to {config.MAX_FILE_MB} MB.",
     )
@@ -130,13 +131,13 @@ database_in_use = session.get_database()
 built_in = session.get_demo_database()
 uploaded = session.get_uploaded_database()
 
+if not uploaded:
+    show_upload()
+
 if database_in_use:
     show_database_in_use(database_in_use)
 else:
     show_welcome()
-
-if not uploaded:
-    show_upload()
 
 st.subheader("Databases")
 if built_in:
