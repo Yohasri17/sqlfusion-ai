@@ -11,8 +11,6 @@ from modules.upload_handler import UploadError
 
 logger = logging.getLogger(__name__)
 
-USE_IN_ANSWERS = "Use in answers"
-
 
 # ---------- The database in use ----------
 
@@ -56,13 +54,13 @@ def show_database_in_use(database):
 
 # ---------- The list of databases ----------
 
-def show_database_row(database, in_use):
-    """One database, with its radio button on the right. Turning one on turns the other off."""
+def show_database_row(database, in_use, other):
+    """One database, with an on/off switch on the right. other is the second database, or None."""
     kind = "built_in" if database["is_demo"] else "uploaded"
     icon = "menu_book" if database["is_demo"] else "upload_file"
     text = "Built in, so you can ask questions without uploading" if database["is_demo"] else "Uploaded by you"
-    # Uploading and deleting also change the database in use, so set the button each time.
-    st.session_state[f"use_{kind}"] = USE_IN_ANSWERS if in_use else None
+    # Uploading and deleting also change the database in use, so set the switch each time.
+    st.session_state[f"use_{kind}"] = in_use
     with st.container(key=f"database_row_{kind}"):
         left, right = st.columns([4, 1], vertical_alignment="center")
         with left:
@@ -71,15 +69,18 @@ def show_database_row(database, in_use):
                 f'<p class="row-text">{escape(text)}</p>'
             )
         with right:
-            st.radio(
-                f"Database for answers: {ui.escape_markdown(database['name'])}",
-                [USE_IN_ANSWERS],
+            st.toggle(
+                "Use in answers",
                 key=f"use_{kind}",
-                horizontal=True,
-                label_visibility="collapsed",
-                on_change=session.use_database,
-                args=(database,),
+                disabled=other is None,  # one database must always be on
+                on_change=switch_database,
+                args=(kind, database, other),
             )
+
+
+def switch_database(kind, database, other):
+    """Turning one switch on turns the other off. Turning it off turns the other on."""
+    session.use_database(database if st.session_state[f"use_{kind}"] else other)
 
 
 # ---------- Upload ----------
@@ -153,8 +154,8 @@ else:
     show_welcome()
 
 st.subheader("Database files")
-for database in (uploaded, built_in):
+for database, other in ((uploaded, built_in), (built_in, uploaded)):
     if database:
-        show_database_row(database, in_use=database["is_demo"] == database_in_use["is_demo"])
+        show_database_row(database, in_use=database["is_demo"] == database_in_use["is_demo"], other=other)
 if built_in:
     ui.show_disclaimer(demo.DISCLAIMER)

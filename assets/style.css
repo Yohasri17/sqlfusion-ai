@@ -58,6 +58,7 @@
 .mark i:last-child { left: auto; right: 0; background: var(--logo-2); }
 
 [data-testid="stSidebar"] { border-right: 1px solid var(--edge); }
+[data-testid="stSidebar"][data-collapsed="false"] { min-width: 260px !important; }  /* room for the name and the arrow beside it */
 [data-testid="stSidebarHeader"] [data-testid="stSidebarLogo"] { height: 1.6rem; }
 [data-testid="stSidebarHeader"] :has(> [data-testid="stSidebarLogo"]) { display: flex; align-items: center; }
 [data-testid="stSidebarHeader"] :has(> [data-testid="stSidebarLogo"])::after {
@@ -72,7 +73,7 @@
 }
 [data-testid="stSidebarNavLink"][aria-current="page"] *, .stApp:has(.details) .st-key-account a * { color: var(--button-ink) !important; }
 .side-note { line-height: 1.4; }
-.side-note span { display: block; font-size: 0.875rem; color: var(--quiet); }
+.side-note span { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--quiet); }
 .side-note b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 
 /* Account sits at the bottom of the menu: these boxes stretch, and "auto" pushes it down. */
@@ -108,16 +109,22 @@
 .hero:has(.figures) .hero-text { margin-top: 0.4rem; font-size: 1rem; }
 .hero .figures { gap: 0.4rem 1.8rem; margin-top: 0.9rem; }
 .hero .figures b { display: inline; margin-right: 0.35rem; font-size: 1.4rem; font-weight: 400; }
-[class*="st-key-database_row"] { padding: 0.8rem 1.4rem; border: 1px solid var(--edge); border-radius: 18px; background: var(--glass); }
+[class*="st-key-database_row"] { padding: 0.8rem 1.8rem; border: 1px solid var(--edge); border-radius: 18px; background: var(--glass); }
 [class*="st-key-database_row"] [data-testid="stVerticalBlock"] { gap: 0; }
-/* The radio button stays at the right edge, on a phone too. */
+[class*="st-key-database_row"] .row-title .icon { width: 1.2rem; }
+[class*="st-key-database_row"] .row-text { margin-left: 1.65rem; }  /* lines up with the name, not the icon */
+/* With only one database the switch is locked, but it still looks on. */
+[class*="st-key-database_row"] label[data-disabled="true"] p { color: var(--ink); }
+[class*="st-key-database_row"] label[data-disabled="true"] > div:not([data-testid]) { background: var(--deep-2); }
+[class*="st-key-database_row"] label[data-disabled="true"] > div:not([data-testid]) > div { background: var(--button-ink); }
+/* The switch stays at the right edge, on a phone too. */
 [class*="st-key-database_row"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; }
 [class*="st-key-database_row"] [data-testid="stColumn"] { min-width: 0; overflow-wrap: anywhere; }
 [class*="st-key-database_row"] [data-testid="stColumn"]:last-child { flex: none; width: auto; }
 
 /* These use their own background and text colours, so they stay readable in any theme. */
 .database-label {
-  display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.4rem 1rem 0.4rem 0.8rem;
+  display: inline-flex; align-items: center; gap: 0.45rem; margin: 1rem 0 0; padding: 0.4rem 1rem 0.4rem 0.8rem;
   border-radius: 99px; font-weight: 500; background: var(--button); color: var(--button-ink);
 }
 .database-label .icon { font-size: 1.15rem; }
