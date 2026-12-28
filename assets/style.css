@@ -71,14 +71,6 @@
   background: var(--logo-2);
 }
 [data-testid="stSidebarNavLink"][aria-current="page"] *, .stApp:has(.details) .st-key-account a * { color: var(--button-ink) !important; }
-/* The small word under each menu item, in the same order as PAGES in app.py. */
-[data-testid="stSidebarNavLink"] { flex-direction: column; align-items: flex-start; gap: 0; height: auto; }
-[data-testid="stSidebarNavLink"]::after { font-size: 0.8rem; line-height: 1.35; color: var(--quiet); }
-[data-testid="stSidebarNavLink"][aria-current="page"]::after { color: var(--button-ink); }
-[data-testid="stSidebarNavItems"] li:nth-child(1) a::after { content: "DB files"; }
-[data-testid="stSidebarNavItems"] li:nth-child(2) a::after { content: "Tables"; }
-[data-testid="stSidebarNavItems"] li:nth-child(3) a::after { content: "Questions"; }
-[data-testid="stSidebarNavItems"] li:nth-child(4) a::after { content: "Answers"; }
 .side-note { line-height: 1.4; }
 .side-note span { display: block; font-size: 0.875rem; color: var(--quiet); }
 .side-note b { display: block; font-weight: 500; overflow-wrap: anywhere; }
@@ -108,8 +100,20 @@
 [data-testid="stFileUploaderDropzone"]:hover { border-color: var(--ink); background: var(--glass-strong); }
 [data-testid="stFileUploaderDropzone"] span, [data-testid="stFileUploaderDropzone"] small { color: var(--quiet); }
 [data-testid="stFileUploader"]:has(button:disabled) [data-testid="stFileUploaderDropzone"] { opacity: 0.5; pointer-events: none; }
-.st-key-databases { padding: 1.2rem 1.4rem; border: 1px solid var(--edge); border-radius: 18px; background: var(--glass); }
-.st-key-databases [role="radiogroup"] { gap: 1rem; }
+/* The database in use, smaller than the sign-in panel */
+.hero:has(.figures) { padding: 1.4rem 1.8rem; }
+.hero:has(.figures)::after { width: 9rem; right: -2.5rem; top: -4rem; }
+.hero:has(.figures) .hero-title { font-size: 1.9rem; }
+.hero:has(.figures) .hero-title, .hero:has(.figures) .hero-text { max-width: calc(100% - 7.5rem); }
+.hero:has(.figures) .hero-text { margin-top: 0.4rem; font-size: 1rem; }
+.hero .figures { gap: 0.4rem 1.8rem; margin-top: 0.9rem; }
+.hero .figures b { display: inline; margin-right: 0.35rem; font-size: 1.4rem; font-weight: 400; }
+[class*="st-key-database_row"] { padding: 0.8rem 1.4rem; border: 1px solid var(--edge); border-radius: 18px; background: var(--glass); }
+[class*="st-key-database_row"] [data-testid="stVerticalBlock"] { gap: 0; }
+/* The radio button stays at the right edge, on a phone too. */
+[class*="st-key-database_row"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; }
+[class*="st-key-database_row"] [data-testid="stColumn"] { min-width: 0; overflow-wrap: anywhere; }
+[class*="st-key-database_row"] [data-testid="stColumn"]:last-child { flex: none; width: auto; }
 
 /* These use their own background and text colours, so they stay readable in any theme. */
 .database-label {
@@ -147,6 +151,10 @@
 [data-testid="stAlert"] p { color: var(--ink); }
 [data-testid="stCode"] .token { color: var(--ink) !important; }
 [data-testid="stCode"] .token.keyword, [data-testid="stCode"] .token.function { color: var(--accent) !important; }
+
+/* ---------- Schema page ---------- */
+/* The whole map fits on the screen. The button at its corner opens it larger. */
+[data-testid="stGraphVizChart"] svg { max-width: 100%; max-height: max(22rem, 100vh - 23rem); }
 
 /* ---------- History, account and empty pages ---------- */
 .row-title { margin: 0; font-size: 1.1rem; font-weight: 500; overflow-wrap: anywhere; }

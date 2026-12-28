@@ -4,11 +4,13 @@ from html import escape
 
 MAX_TABLES = 25  # a bigger map is too small to read
 MAX_COLUMNS = 12  # per table
+SMALL_DATABASE = 6  # with more tables than this, the map shows only the columns that link them
 
 
 def build_map(tables):
     """Return DOT text: one box for each table, one line for each link."""
-    boxes = [draw_table(number, table) for number, table in enumerate(tables)]
+    keys_only = len(tables) > SMALL_DATABASE
+    boxes = [draw_table(number, table, keys_only) for number, table in enumerate(tables)]
     return f"""digraph {{
         graph [rankdir=LR, bgcolor=transparent, nodesep=0.4, ranksep=1.1]
         node [shape=plain, fontname="Arial", fontsize=12, fontcolor="#2F0F1B"]
@@ -23,12 +25,17 @@ def clean(text):
     return escape(text).replace("\\", "&#92;")
 
 
-def draw_table(number, table):
+def draw_table(number, table, keys_only):
+    columns = table.columns
+    if keys_only:
+        columns = [column for column in columns if column.is_primary_key or column.links_to]
+    columns = columns[:MAX_COLUMNS]
+
     rows = [
         f'<TR><TD BGCOLOR="#4A1B30" ALIGN="LEFT" COLSPAN="2">'
         f'<FONT COLOR="white"><B>{clean(table.name)}</B></FONT></TD></TR>'
     ]
-    for column in table.columns[:MAX_COLUMNS]:
+    for column in columns:
         name = clean(column.name)
         if column.is_primary_key:
             name = f"<B>{name}</B>"
@@ -36,7 +43,7 @@ def draw_table(number, table):
             f'<TR><TD ALIGN="LEFT">{name}</TD>'
             f'<TD ALIGN="LEFT"><FONT COLOR="#54263A">{clean(column.data_type)}</FONT></TD></TR>'
         )
-    hidden = len(table.columns) - MAX_COLUMNS
+    hidden = len(table.columns) - len(columns)
     if hidden > 0:
         rows.append(f'<TR><TD ALIGN="LEFT" COLSPAN="2">and {hidden} more</TD></TR>')
 

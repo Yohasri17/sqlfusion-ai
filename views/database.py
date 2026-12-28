@@ -1,6 +1,7 @@
 """Database page: the upload box, the database in use, and the list of databases."""
 
 import logging
+from html import escape
 
 import streamlit as st
 
@@ -9,6 +10,8 @@ from modules import auth, demo, session, ui
 from modules.upload_handler import UploadError
 
 logger = logging.getLogger(__name__)
+
+USE_IN_ANSWERS = "Use in answers"
 
 
 # ---------- The database in use ----------
@@ -53,33 +56,30 @@ def show_database_in_use(database):
 
 # ---------- The list of databases ----------
 
-def show_databases(databases, database_in_use):
-    """One radio button for each database, because questions go to one database at a time."""
-    # The upload box and the Delete button also change the database in use, so set the choice each time.
-    st.session_state.database_choice = databases.index(database_in_use)
-    with st.container(key="databases"):
-        st.radio(
-            "Use in answers",
-            range(len(databases)),
-            key="database_choice",
-            format_func=lambda number: get_choice_name(databases[number]),
-            captions=[get_choice_text(database) for database in databases],
-            on_change=change_database,
-            args=(databases,),
-        )
-
-
-def get_choice_name(database):
+def show_database_row(database, in_use):
+    """One database, with its radio button on the right. Turning one on turns the other off."""
+    kind = "built_in" if database["is_demo"] else "uploaded"
     icon = "menu_book" if database["is_demo"] else "upload_file"
-    return f":material/{icon}: {ui.escape_markdown(database['name'])}"
-
-
-def get_choice_text(database):
-    return "Built in, so you can ask questions without uploading" if database["is_demo"] else "Uploaded by you"
-
-
-def change_database(databases):
-    session.use_database(databases[st.session_state.database_choice])
+    text = "Built in, so you can ask questions without uploading" if database["is_demo"] else "Uploaded by you"
+    # Uploading and deleting also change the database in use, so set the button each time.
+    st.session_state[f"use_{kind}"] = USE_IN_ANSWERS if in_use else None
+    with st.container(key=f"database_row_{kind}"):
+        left, right = st.columns([4, 1], vertical_alignment="center")
+        with left:
+            st.html(
+                f'<p class="label row-title">{ui.icon(icon)}{escape(database["name"])}</p>'
+                f'<p class="row-text">{escape(text)}</p>'
+            )
+        with right:
+            st.radio(
+                f"Database for answers: {ui.escape_markdown(database['name'])}",
+                [USE_IN_ANSWERS],
+                key=f"use_{kind}",
+                horizontal=True,
+                label_visibility="collapsed",
+                on_change=session.use_database,
+                args=(database,),
+            )
 
 
 # ---------- Upload ----------
@@ -87,7 +87,7 @@ def change_database(databases):
 def show_upload(uploaded):
     """The box is off while a file is uploaded, until the person deletes or replaces that file."""
     replacing = st.session_state.get("replacing_file", False)
-    st.subheader("Upload your db file here")
+    st.subheader("Upload Your Database File")
     # A new key empties the box after each upload, so it is ready for the next file.
     upload_number = st.session_state.get("upload_number", 0)
     uploaded_file = st.file_uploader(
@@ -117,7 +117,7 @@ def show_upload(uploaded):
                 "Replace this file", key="replace_file", icon=":material/swap_horiz:", on_click=set_replacing, args=(True,)
             )
             st.button(
-                "Delete this db file", key="delete_file", icon=":material/delete:", on_click=session.delete_uploaded_database
+                "Delete this database file", key="delete_file", icon=":material/delete:", on_click=session.delete_uploaded_database
             )
         st.caption("Deleting removes the file from this app only. The original stays on your computer.")
 
@@ -152,9 +152,9 @@ if database_in_use:
 else:
     show_welcome()
 
-databases = [database for database in (built_in, uploaded) if database]
-if databases:
-    st.subheader("Databases")
-    show_databases(databases, database_in_use)
+st.subheader("Database files")
+for database in (uploaded, built_in):
+    if database:
+        show_database_row(database, in_use=database["is_demo"] == database_in_use["is_demo"])
 if built_in:
     ui.show_disclaimer(demo.DISCLAIMER)
