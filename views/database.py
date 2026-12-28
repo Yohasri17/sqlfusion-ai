@@ -53,63 +53,77 @@ def show_database_in_use(database):
 
 # ---------- The list of databases ----------
 
-def show_built_in_row(database, in_use):
-    with st.container(border=True):
-        left, right = st.columns([3, 1], vertical_alignment="center")
-        with left:
-            ui.show_row(database["name"], "Built in, so you can ask questions without uploading", "menu_book")
-        with right:
-            show_use_button(database, in_use)
-    ui.show_disclaimer(demo.DISCLAIMER)
+def show_databases(databases, database_in_use):
+    """One radio button for each database, because questions go to one database at a time."""
+    # The upload box and the Delete button also change the database in use, so set the choice each time.
+    st.session_state.database_choice = databases.index(database_in_use)
+    with st.container(key="databases"):
+        st.radio(
+            "Use in answers",
+            range(len(databases)),
+            key="database_choice",
+            format_func=lambda number: get_choice_name(databases[number]),
+            captions=[get_choice_text(database) for database in databases],
+            on_change=change_database,
+            args=(databases,),
+        )
 
 
-def show_uploaded_row(database, in_use):
-    with st.container(border=True):
-        left, right = st.columns([3, 1], vertical_alignment="center")
-        with left:
-            ui.show_row(database["name"], "Uploaded by you", "upload_file")
-        with right:
-            show_use_button(database, in_use)
-            st.button(
-                "Delete this db file",
-                key="delete_file",
-                icon=":material/delete:",
-                on_click=session.delete_uploaded_database,
-                width="stretch",
-            )
-    st.caption(
-        "Deleting removes the file from this app only. The original stays on your computer. "
-        "To upload a different file, delete this one first."
-    )
+def get_choice_name(database):
+    icon = "menu_book" if database["is_demo"] else "upload_file"
+    return f":material/{icon}: {ui.escape_markdown(database['name'])}"
 
 
-def show_use_button(database, in_use):
-    """Questions go to one database at a time, so only one row can be in use."""
-    if in_use:
-        st.markdown(":material/check_circle: **Used in answers**", text_alignment="center")
-        return
-    st.button(
-        "Use in answers",
-        key="use_demo_file" if database["is_demo"] else "use_uploaded_file",
-        on_click=session.use_database,
-        args=(database,),
-        width="stretch",
-    )
+def get_choice_text(database):
+    return "Built in, so you can ask questions without uploading" if database["is_demo"] else "Uploaded by you"
+
+
+def change_database(databases):
+    session.use_database(databases[st.session_state.database_choice])
 
 
 # ---------- Upload ----------
 
-def show_upload():
+def show_upload(uploaded):
+    """The box is off while a file is uploaded, until the person deletes or replaces that file."""
+    replacing = st.session_state.get("replacing_file", False)
     st.subheader("Upload your db file here")
+    # A new key empties the box after each upload, so it is ready for the next file.
+    upload_number = st.session_state.get("upload_number", 0)
     uploaded_file = st.file_uploader(
         "SQLite file (.db, .sqlite or .sqlite3)",
+        key=f"upload_{upload_number}",
         type=config.ALLOWED_EXTENSIONS,
         help=f"From 1 KB to {config.MAX_FILE_MB} MB.",
+        disabled=bool(uploaded) and not replacing,
     )
-    st.caption("This is a public prototype. Please do not upload confidential data.")
-
     if uploaded_file and open_file(uploaded_file):
-        st.rerun()  # draws the page again, now with the database open
+        st.session_state.upload_number = upload_number + 1
+        st.session_state.replacing_file = False
+        st.rerun()  # draws the page again, now with the new database open
+
+    if not uploaded:
+        st.caption("You can upload 1 file at a time. This is a public prototype, so please do not upload confidential data.")
+    elif replacing:
+        ui.show_workspace_note(f"Choose the new file in the box above. It will replace {uploaded['name']}.")
+        st.button("Cancel, keep my file", key="cancel_replace", on_click=set_replacing, args=(False,))
+    else:
+        ui.show_workspace_note(
+            f"{uploaded['name']} is uploaded. You can upload 1 file at a time, so the box is off now. "
+            "To use another file, replace this one or delete it."
+        )
+        with st.container(horizontal=True):
+            st.button(
+                "Replace this file", key="replace_file", icon=":material/swap_horiz:", on_click=set_replacing, args=(True,)
+            )
+            st.button(
+                "Delete this db file", key="delete_file", icon=":material/delete:", on_click=session.delete_uploaded_database
+            )
+        st.caption("Deleting removes the file from this app only. The original stays on your computer.")
+
+
+def set_replacing(replacing):
+    st.session_state.replacing_file = replacing
 
 
 def open_file(uploaded_file):
@@ -131,16 +145,16 @@ database_in_use = session.get_database()
 built_in = session.get_demo_database()
 uploaded = session.get_uploaded_database()
 
-if not uploaded:
-    show_upload()
+show_upload(uploaded)
 
 if database_in_use:
     show_database_in_use(database_in_use)
 else:
     show_welcome()
 
-st.subheader("Databases")
+databases = [database for database in (built_in, uploaded) if database]
+if databases:
+    st.subheader("Databases")
+    show_databases(databases, database_in_use)
 if built_in:
-    show_built_in_row(built_in, in_use=database_in_use["is_demo"])
-if uploaded:
-    show_uploaded_row(uploaded, in_use=not database_in_use["is_demo"])
+    ui.show_disclaimer(demo.DISCLAIMER)

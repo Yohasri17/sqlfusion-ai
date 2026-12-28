@@ -71,6 +71,14 @@
   background: var(--logo-2);
 }
 [data-testid="stSidebarNavLink"][aria-current="page"] *, .stApp:has(.details) .st-key-account a * { color: var(--button-ink) !important; }
+/* The small word under each menu item, in the same order as PAGES in app.py. */
+[data-testid="stSidebarNavLink"] { flex-direction: column; align-items: flex-start; gap: 0; height: auto; }
+[data-testid="stSidebarNavLink"]::after { font-size: 0.8rem; line-height: 1.35; color: var(--quiet); }
+[data-testid="stSidebarNavLink"][aria-current="page"]::after { color: var(--button-ink); }
+[data-testid="stSidebarNavItems"] li:nth-child(1) a::after { content: "DB files"; }
+[data-testid="stSidebarNavItems"] li:nth-child(2) a::after { content: "Tables"; }
+[data-testid="stSidebarNavItems"] li:nth-child(3) a::after { content: "Questions"; }
+[data-testid="stSidebarNavItems"] li:nth-child(4) a::after { content: "Answers"; }
 .side-note { line-height: 1.4; }
 .side-note span { display: block; font-size: 0.875rem; color: var(--quiet); }
 .side-note b { display: block; font-weight: 500; overflow-wrap: anywhere; }
@@ -99,6 +107,9 @@
 }
 [data-testid="stFileUploaderDropzone"]:hover { border-color: var(--ink); background: var(--glass-strong); }
 [data-testid="stFileUploaderDropzone"] span, [data-testid="stFileUploaderDropzone"] small { color: var(--quiet); }
+[data-testid="stFileUploader"]:has(button:disabled) [data-testid="stFileUploaderDropzone"] { opacity: 0.5; pointer-events: none; }
+.st-key-databases { padding: 1.2rem 1.4rem; border: 1px solid var(--edge); border-radius: 18px; background: var(--glass); }
+.st-key-databases [role="radiogroup"] { gap: 1rem; }
 
 /* These use their own background and text colours, so they stay readable in any theme. */
 .database-label {
@@ -221,8 +232,3 @@ dl.details { margin: 0; padding: 0; display: grid; grid-template-columns: minmax
   .stApp:not(:has(.window)) [data-testid="stHeader"] { background: #ecc0ae; border-bottom: 1px solid var(--line); }
   .stApp:not(:has(.window)) .stMainBlockContainer { padding-top: 5rem; }
 }
-/* ---------- The words under each menu item, in the same order as PAGES in app.py ---------- */
-[data-testid="stSidebarNavItems"] li:nth-child(1) a::after { content: "Start here: upload your db file"; }
-[data-testid="stSidebarNavItems"] li:nth-child(2) a::after { content: "See the tables inside it"; }
-[data-testid="stSidebarNavItems"] li:nth-child(3) a::after { content: "Ask questions or write SQL"; }
-[data-testid="stSidebarNavItems"] li:nth-child(4) a::after { content: "Open your past answers"; }
