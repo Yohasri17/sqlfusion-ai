@@ -1,5 +1,6 @@
 """The pieces of HTML that Streamlit does not have. The styles are in assets/style.css."""
 
+import re
 from html import escape
 from pathlib import Path
 
@@ -48,6 +49,11 @@ EXAMPLE = f"""
 LABEL_ICONS = {"Answer": "table_chart", "SQL": "code"}
 
 # escape() below stops names and values from being read as HTML.
+
+
+def escape_markdown(text):
+    """Show a file name exactly as it is, where Streamlit would read * or _ or : as formatting."""
+    return re.sub(r"([^\w\s]|_)", r"\\\1", text)
 
 
 def load_style():
@@ -109,10 +115,9 @@ def show_big_value(value, name):
     st.html(f'<p class="big-value"><b>{escape(value)}</b><span>{escape(name)}</span></p>')
 
 
-def show_row(title, text, icon_name=""):
-    """One item in a list. With an icon, the title also uses the style of the other labels."""
-    start = f'<p class="label row-title">{icon(icon_name)}' if icon_name else '<p class="row-title">'
-    st.html(f'{start}{escape(title)}</p><p class="row-text">{escape(text)}</p>')
+def show_row(title, text):
+    """One item in a list."""
+    st.html(f'<p class="row-title">{escape(title)}</p><p class="row-text">{escape(text)}</p>')
 
 
 def show_details(details):

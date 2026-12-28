@@ -221,3 +221,8 @@ dl.details { margin: 0; padding: 0; display: grid; grid-template-columns: minmax
   .stApp:not(:has(.window)) [data-testid="stHeader"] { background: #ecc0ae; border-bottom: 1px solid var(--line); }
   .stApp:not(:has(.window)) .stMainBlockContainer { padding-top: 5rem; }
 }
+/* ---------- The words under each menu item, in the same order as PAGES in app.py ---------- */
+[data-testid="stSidebarNavItems"] li:nth-child(1) a::after { content: "Start here: upload your db file"; }
+[data-testid="stSidebarNavItems"] li:nth-child(2) a::after { content: "See the tables inside it"; }
+[data-testid="stSidebarNavItems"] li:nth-child(3) a::after { content: "Ask questions or write SQL"; }
+[data-testid="stSidebarNavItems"] li:nth-child(4) a::after { content: "Open your past answers"; }

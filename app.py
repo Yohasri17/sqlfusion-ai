@@ -38,9 +38,19 @@ def main():
     record_sign_in()
     background.collect_answer()
     page = st.navigation([*PAGES, ACCOUNT])
+    start_on_first_page(page)
     show_sidebar()
     page.run()
     saved_history.sync_history()
+
+
+def start_on_first_page(page):
+    """A refresh starts a new visit without the uploaded file, so begin on the Database page."""
+    if "visit_started" in st.session_state:
+        return
+    st.session_state.visit_started = True
+    if page != PAGES[0]:
+        st.switch_page(PAGES[0])
 
 
 def show_sign_in():
