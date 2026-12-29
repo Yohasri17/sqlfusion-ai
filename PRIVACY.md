@@ -10,4 +10,4 @@
 
 **How long:** we keep sign-in details until you ask us to delete them.
 
-**Contact:** open an issue at https://github.com/Yohasri17/sqlfusion-ai/issues
+**Contact:** open an issue at https://github.com/yohasri-s/sqlfusion-ai/issues
